@@ -8,7 +8,10 @@ spec:
     apiVersion: apps/v1
     kind: Deployment
     name: palma-bike
-  minReplicas: 2
+  # min 1 por la restriccion de unico escritor de SQLite (base en PVC
+  # compartido): escalar a N replicas con `migrate` al arranque produce
+  # locks y corrupcion (verificado 2026-11-28).
+  minReplicas: 1
   maxReplicas: 5
   metrics:
     - type: Resource

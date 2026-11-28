@@ -49,6 +49,29 @@ Mode + 1 Gi gp3).
 - Logs del control plane fluyendo a CloudWatch Logs.
 - **Pruebas de aceptación 5/5 PASS** contra la URL del balanceador.
 
+## Segunda sesión: persistencia e Istio verificados (2026-11-28)
+
+- Clúster recreado en **Kubernetes 1.36** (fijado para cumplir la matriz de
+  Istio 1.32.0; el default 1.37 queda fuera de ella).
+- **Persistencia real**: con el PVC montado, el catálogo sembrado con
+  `seed_demo_data.sh` sobrevive reinicios de pod y es visible desde
+  cualquier réplica (una sola operación de siembra).
+- **SQLite es de un único escritor**: con 2+ réplicas ejecutando
+  `migrate` al arranque contra la base compartida se producen locks y
+  corrupción (pods en crash-loop y mounts muertos tras los reinicios).
+  Se opera estable con 1 réplica (`05-deployment.yml`) y HPA min 1
+  (`07-hpa.yml`). Mejor futura fuera del alcance del ET: migraciones
+  como Job y base multi-escritor (RDS).
+- **Istio sobre EKS**: `istio/deploy_istio.sh` instaló Istio 1.32.0,
+  inyectó sidecars (pod `palma-bike` 2/2 contenedores), enrutó el tráfico
+  por Gateway + VirtualService + DestinationRule y las **pruebas de
+  aceptación 5/5 PASS contra la URL del NLB del gateway**; el Service de
+  la app pasó a `ClusterIP` (ingreso 100% por el mesh) y el NLB original
+  fue eliminado por el controlador.
+- Bug corregido en `deploy_eks.sh`: nunca aplicaba
+  `eks/storageclass.yml`, dejando el PVC `Pending` (en la primera sesión
+  se aplicaba a mano sin registrar el paso).
+
 ## Restricciones del AWS Academy Learner Lab y cómo se resolvieron
 
 | Restricción | Solución aplicada |
