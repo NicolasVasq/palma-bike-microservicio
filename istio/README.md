@@ -18,6 +18,7 @@ lo que el EFT pide en el requisito 13 sobre redes y métricas.
 1. El clúster EKS vivo (`eks/deploy_eks.sh`).
 2. `istioctl` en el PATH. En Windows se puede bajar a `aws-tools/`:
    https://istio.io/latest/docs/setup/getting-started/#download
+   Probado con **istioctl 1.32.0** (`istioctl version --remote=false`).
 3. Credenciales del Learner Lab vigentes (sesión ~4 h).
 
 ## Ejecución
