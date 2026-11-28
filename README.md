@@ -361,6 +361,7 @@ Incluye:
 - `01-namespace.yml`: namespace `palma-bike`.
 - `02-configmap.yml`: variables no sensibles (`DEBUG`, `ALLOWED_HOSTS`).
 - `03-secret.yml`: placeholder de `SECRET_KEY` (reemplazar en producción).
+- `04-pvc.yml`: volumen persistente para la base SQLite.
 - `05-deployment.yml`: despliegue con 2 réplicas, healthchecks y recursos.
 - `06-service.yml`: servicio tipo `LoadBalancer`.
 - `07-hpa.yml`: autoescalado horizontal según CPU y memoria.
@@ -383,6 +384,16 @@ bash eks/destroy_eks.sh    # destruir el clúster (disciplina de costo)
 ```
 
 Despliegue verificado el 2026-11-27: 2 réplicas `Running`, HPA con métricas, PVC `Bound` en gp3, NLB internet-facing y **pruebas de aceptación 5/5 PASS** contra el balanceador. Ver `eks/README.md`.
+
+### Service mesh con Istio
+
+La carpeta `istio/` añade Istio sobre el clúster EKS: Gateway + VirtualService gestionan el ingreso y una DestinationRule eyecta réplicas defectuosas. El runbook instala el mesh, inyecta los sidecars y ejecuta las pruebas de aceptación contra la URL del gateway:
+
+```bash
+bash istio/deploy_istio.sh
+```
+
+Ver `istio/README.md` para prerequisitos y evidencias esperadas.
 
 ---
 

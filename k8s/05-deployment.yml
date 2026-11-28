@@ -36,9 +36,11 @@ spec:
             requests:
               memory: "128Mi"
               cpu: "100m"
+              ephemeral-storage: "128Mi"
             limits:
               memory: "512Mi"
               cpu: "500m"
+              ephemeral-storage: "512Mi"
           livenessProbe:
             httpGet:
               path: /
@@ -51,3 +53,13 @@ spec:
               port: 8000
             initialDelaySeconds: 15
             periodSeconds: 10
+          volumeMounts:
+            - name: sqlite-data
+              mountPath: /app/data
+            - name: sqlite-data
+              mountPath: /app/files
+              subPath: files
+      volumes:
+        - name: sqlite-data
+          persistentVolumeClaim:
+            claimName: palma-bike-sqlite-pvc
