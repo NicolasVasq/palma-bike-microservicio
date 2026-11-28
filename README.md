@@ -362,9 +362,9 @@ Incluye:
 - `02-configmap.yml`: variables no sensibles (`DEBUG`, `ALLOWED_HOSTS`).
 - `03-secret.yml`: placeholder de `SECRET_KEY` (reemplazar en producción).
 - `04-pvc.yml`: volumen persistente para la base SQLite.
-- `05-deployment.yml`: despliegue con 2 réplicas, healthchecks y recursos.
+- `05-deployment.yml`: despliegue con réplica única (SQLite en PVC exige un único escritor), healthchecks y recursos.
 - `06-service.yml`: servicio tipo `LoadBalancer`.
-- `07-hpa.yml`: autoescalado horizontal según CPU y memoria.
+- `07-hpa.yml`: autoescalado horizontal (mín. 1 por el límite de escritura de SQLite) según CPU y memoria.
 
 La imagen del contenedor se publica en GitHub Container Registry como:
 

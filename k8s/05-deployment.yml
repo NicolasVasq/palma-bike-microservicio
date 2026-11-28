@@ -6,7 +6,11 @@ metadata:
   labels:
     app: palma-bike
 spec:
-  replicas: 2
+  # SQLite admite un unico escritor: con la base compartida en el PVC,
+  # mas de una replica ejecutando `migrate`/escrituras concurrentes termina
+  # en locks y corrupcion (verificado en la sesion del 2026-11-28).
+  # El HPA puede escalar temporalmente, pero la operacion estable es 1.
+  replicas: 1
   selector:
     matchLabels:
       app: palma-bike

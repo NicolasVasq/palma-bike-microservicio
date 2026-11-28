@@ -1,5 +1,11 @@
 # Istio sobre EKS — service mesh de Palma Bike (IE12 / ET-13)
 
+> **Verificado en producción real (2026-11-28)**: ejecutado sobre el clúster
+> EKS Auto Mode en Kubernetes 1.36 con Istio 1.32.0 — pruebas de aceptación
+> **5/5 PASS contra la URL del NLB del gateway**, sidecars `SYNCED`
+> (`istioctl proxy-status`) y Service de la app en `ClusterIP`. Requisito 13
+> del ET completo.
+
 Istio gestiona el ingreso del microservicio (Gateway + VirtualService) y añade
 resiliencia entre réplicas (DestinationRule con detección de outliers), que es
 lo que el EFT pide en el requisito 13 sobre redes y métricas.
