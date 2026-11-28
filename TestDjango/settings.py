@@ -95,7 +95,9 @@ WSGI_APPLICATION = 'TestDjango.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        # Ruta configurable: en EKS la base vive en un volumen persistente
+        # (PVC) montado en /app/data; local y en Compose se usa la del proyecto.
+        'NAME': os.environ.get('DJANGO_DB_PATH', BASE_DIR / 'db.sqlite3'),
     }
 }
 

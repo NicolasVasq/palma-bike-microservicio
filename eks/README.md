@@ -107,3 +107,12 @@ Mode + 1 Gi gp3).
 - **Credenciales del Learner Lab:** vencen cada ~4 horas; renovarlas es solo
   volver a abrir el lab y actualizar las variables de entorno. No representan
   un problema para el clúster, que vive en la cuenta AWS.
+- **Persistencia (post-mortem del 28-11):** en el despliegue original el PVC
+  estaba `Bound` pero **ningún pod lo montaba**: cada réplica vivía con su
+  SQLite efímera dentro del contenedor (por eso el catálogo se perdió en cada
+  reinicio y las imágenes subidas por un pod daban 404 en el otro). Corregido
+  en `k8s/05-deployment.yml`: el PVC se monta en `/app/data` (base, vía
+  `DJANGO_DB_PATH`) y en `/app/files` (media, `subPath: files`); al ser RWO,
+  el planificador co-localiza las réplicas en el nodo donde el volumen está
+  adjunto. El catálogo de demo se siembra con `eks/seed_demo_data.sh` y ya
+  no se pierde entre reinicios.

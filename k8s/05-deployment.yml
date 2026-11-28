@@ -51,3 +51,13 @@ spec:
               port: 8000
             initialDelaySeconds: 15
             periodSeconds: 10
+          volumeMounts:
+            - name: sqlite-data
+              mountPath: /app/data
+            - name: sqlite-data
+              mountPath: /app/files
+              subPath: files
+      volumes:
+        - name: sqlite-data
+          persistentVolumeClaim:
+            claimName: palma-bike-sqlite-pvc

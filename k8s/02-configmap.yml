@@ -7,3 +7,4 @@ data:
   DEBUG: "False"
   ALLOWED_HOSTS: "*"
   PYTHONUNBUFFERED: "1"
+  DJANGO_DB_PATH: "/app/data/db.sqlite3"
