@@ -14,13 +14,13 @@ decisiones técnicas adoptadas para el despliegue en la nube.
 | 4 | Dockerfile y construcción de imagen | Listo | `Dockerfile` (python:3.13-alpine), job `build-and-scan` |
 | 5 | Automatización con GitHub Actions | Listo | `.github/workflows/ci.yml`, 7 jobs |
 | 6 | Pruebas unitarias en el pipeline | Listo | Job `test` (pytest --cov, coverage 55%) |
-| 7 | **Publicación de la imagen en Docker Hub si las pruebas son exitosas** | Código listo | Pasos "Publicar imagen en Docker Hub" en `build-and-scan`, activados por los secrets `DOCKERHUB_USERNAME`/`DOCKERHUB_TOKEN`. Al ejecutarse tras `test`, la publicación solo ocurre si las pruebas pasaron. |
+| 7 | **Publicación de la imagen en Docker Hub si las pruebas son exitosas** | Listo | Activado el 2026-11-28 con los secrets `DOCKERHUB_USERNAME`/`DOCKERHUB_TOKEN`: el job `build-and-scan` publica en https://hub.docker.com/r/nicolasvasq/palma-bike-microservicio (`latest` + SHA) solo tras pasar `test`. Pipeline de main verificado en verde con la publicación activa. |
 | 8 | Pipeline disparado en push a develop y PR a main | Listo | Triggers de `ci.yml` |
 | 9 | **SonarQube en el pipeline para PRs a main** | Listo | GitHub App de SonarCloud instalada en el repositorio: analiza automáticamente cada PR y su check "SonarCloud Code Analysis" falla el PR ante vulnerabilidades críticas, bloqueando el merge. Evidencia: PR #34 rechazado por 3 alertas HIGH de supply-chain hasta corregirlas (pinning de actions por SHA) |
 | 10 | Análisis de dependencias y escaneo de secretos (Snyk, Dependabot, SonarQube) | Listo | Dependabot (`.github/dependabot.yml`), Gitleaks (job `security-secrets`), SonarCloud (análisis automático en PRs), auditoría propia (`scripts/compliance_audit.py`) |
 | 11 | Pipeline interrumpido ante problemas críticos | Listo | Auditoría de cumplimiento (exit 1), Bandit (-ll), Gitleaks |
 | 12 | **Despliegue continuo en Kubernetes** | Listo | Clúster **EKS Auto Mode** (`eks/cluster.yaml`, us-west-2): 2 réplicas `Running`, HPA con métricas reales, PVC `Bound` en gp3, pruebas de aceptación **5/5 PASS** contra el NLB internet-facing (2026-11-27) |
-| 13 | **Istio para redes y métricas** | Pendiente | Se instalará sobre EKS |
+| 13 | **Istio para redes y métricas** | Artefactos listos | Carpeta `istio/`: Gateway + VirtualService + DestinationRule (outlier ejection) y runbook `deploy_istio.sh` que instala el mesh, inyecta sidecars y corre las pruebas de aceptación contra el NLB del gateway. Ejecución pendiente de una sesión de lab (~60 min, no requiere IRSA). |
 | 14 | **AWS CloudWatch para métricas** | Listo | Logs del control plane → CloudWatch Logs (`cloudWatch.clusterLogging` en `eks/cluster.yaml`); métricas del NLB/EC2 visibles en CloudWatch. Container Insights bloqueado por el lab (requiere IRSA, `iam:CreateRole` denegado) — documentado en `eks/README.md` |
 | 15 | Pruebas de aceptación antes de producción | Listo | `scripts/acceptance_tests.py`, ejecutado en el job `deploy-simulated`; reutilizable contra el clúster EKS |
 | 16 | Políticas de GitHub con revisiones/aprobaciones para desplegar | Listo | Branch protection en `main` y `develop` (PR obligatorio) |
@@ -76,6 +76,7 @@ código generado fue revisado, probado y validado antes de versionarse.
 
 ## Trabajo pendiente
 
-1. Docker Hub (cuenta + secrets) para activar la publicación.
-2. Istio sobre EKS (IE12) en la siguiente sesión de lab.
-3. Capturas de consola de la sesión del 2026-11-27: guardarlas para la presentación.
+1. Ejecutar `istio/deploy_istio.sh` sobre el clúster EKS en la siguiente
+   sesión de lab y capturar las evidencias de `istio/README.md` (IE12).
+2. Capturas de consola de las sesiones del 2026-11-27 y 2026-11-28
+   (guardadas por el autor fuera del repositorio).

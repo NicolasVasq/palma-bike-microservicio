@@ -1,0 +1,17 @@
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: palma-bike-vs
+  namespace: palma-bike
+spec:
+  hosts:
+    - "*"
+  gateways:
+    - palma-bike-gateway
+  http:
+    - route:
+        - destination:
+            host: palma-bike
+            port:
+              number: 80
+          weight: 100
