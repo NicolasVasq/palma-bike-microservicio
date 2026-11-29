@@ -21,6 +21,10 @@ kind: ClusterConfig
 metadata:
   name: palma-bike
   region: us-west-2
+  # Version fijada: istioctl 1.32 no declara soporte para K8s 1.37
+  # (el default de EKS). 1.36 esta dentro de la matriz de Istio 1.32
+  # y disponible en EKS Auto Mode.
+  version: "1.36"
   tags:
     proyecto: palma-bike-eft
 

@@ -48,6 +48,10 @@ fi
 echo "== 5/6 Aplicando manifiestos y secreto de la aplicacion =="
 kubectl apply -f "$K8S_DIR/01-namespace.yml"
 kubectl apply -f "$K8S_DIR/02-configmap.yml"
+# Auto Mode no crea StorageClass default: sin esto el PVC queda Pending
+# (bug destapado en la sesion del 29-11: la SC se aplicaba a mano).
+EKS_DIR="$(cd "$(dirname "$0")" && pwd)"
+kubectl apply -f "$EKS_DIR/storageclass.yml"
 kubectl apply -f "$K8S_DIR/04-pvc.yml"
 kubectl apply -f "$K8S_DIR/05-deployment.yml"
 kubectl apply -f "$K8S_DIR/06-service.yml"
